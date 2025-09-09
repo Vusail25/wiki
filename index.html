@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenkAT - AI Agent Web App</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary-color: #6366f1;
+            --background-color: #ffffff;
+            --surface-color: #f9fafb;
+            --text-color: #111827;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --background-color: #111827;
+            --surface-color: #1f2937;
+            --text-color: #f9fafb;
+            --text-secondary: #9ca3af;
+            --border-color: #374151;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            transition: var(--transition);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background-color: var(--surface-color);
+            box-shadow: var(--shadow);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo i {
+            margin-right: 0.5rem;
+            font-size: 2rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: var(--radius);
+            border: none;
+            background-color: var(--primary-color);
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--surface-color);
+        }
+
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: transparent;
+            border: none;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .icon-btn:hover {
+            background-color: var(--surface-color);
+        }
+
+        /* Main Content */
+        main {
+            padding: 2rem 0;
+        }
+
+        /* Onboarding Section */
+        .onboarding {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 80vh;
+            text-align: center;
+        }
+
+        .onboarding h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .onboarding p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .language-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .language-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background-color: var(--surface-color);
+            color: var(--text-color);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .language-btn.active {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Agents Grid */
+        .agents-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .agent-card {
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .agent-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .agent-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .agent-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .agent-description {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Chat Interface */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 80vh;
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius);
+            position: relative;
+        }
+
+        .message.user {
+            align-self: flex-end;
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .message.assistant {
+            align-self: flex-start;
+            background-color: var(--background-color);
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-input-container {
+            padding: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 1rem;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Image Studio */
+        .studio-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .studio-tab {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: var(--transition);
+        }
+
+        .studio-tab.active {
+            border-bottom-color: var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .studio-content {
+            padding: 1rem;
+        }
+
+        .image-generator {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .prompt-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            font-size: 1rem;
+            min-height: 100px;
+        }
+
+        .generated-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .generated-image {
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .generated-image img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .image-actions {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+            opacity: 0;
+            transition: var(--transition);
+        }
+
+        .generated-image:hover .image-actions {
+            opacity: 1;
+        }
+
+        .image-action-btn {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        /* Settings */
+        .settings-container {
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-section h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .setting-item:last-child {
+            border-bottom: none;
+        }
+
+        .setting-label {
+            font-weight: 500;
+        }
+
+        .setting-control {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 24px;
+            background-color: var(--border-color);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active {
+            background-color: var(--primary-color);
+        }
+
+        .toggle-slider {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: white;
+            transition: var(--transition);
+        }
+
+        .toggle-switch.active .toggle-slider {
+            transform: translateX(26px);
+        }
+
+        .api-key-input {
+            padding: 0.5rem;
+            border-radius: var(--radius);
+            border: 1px solid var(--border-color);
+            background-color: var(--background-color);
+            color: var(--text-color);
+            width: 100%;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background-color: var(--surface-color);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+
+        .modal-body {
+            margin-bottom: 1rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* File Upload */
+        .file-upload {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-color);
+            background-color: rgba(79, 70, 229, 0.05);
+        }
+
+        .file-upload i {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .file-upload-text {
+            color: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .agents-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .header-content {
+                flex-wrap: wrap;
+            }
+            
+            .chat-container {
+                height: 70vh;
+            }
+            
+            .message {
+                max-width: 90%;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden Class */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <span data-translate="app_name">GenkAT</span>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" id="theme-toggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="icon-btn" id="language-toggle">
+                        <i class="fas fa-language"></i>
+                    </button>
+                    <button class="icon-btn" id="settings-btn">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Onboarding Section -->
+        <section id="onboarding" class="onboarding">
+            <h1 data-translate="welcome">Welcome to GenkAT</h1>
+            <p data-translate="welcome_desc">Your all-in-one AI assistant with specialized agents for various tasks</p>
+            
+            <div class="language-selector">
+                <button class="language-btn active" data-lang="en">English</button>
+                <button class="language-btn" data-lang="ar">العربية</button>
+                <button class="language-btn" data-lang="fr">Français</button>
+            </div>
+            
+            <button class="btn" id="get-started-btn">
+                <i class="fas fa-arrow-right"></i>
+                <span data-translate="get_started">Get Started</span>
+            </button>
+        </section>
+
+        <!-- Agents Hub -->
+        <section id="agents-hub" class="hidden">
+            <h2 data-translate="choose_agent">Choose an Agent</h2>
+            <div class="agents-grid">
+                <div class="agent-card" data-agent="general">
+                    <div class="agent-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_general">General Agent</h3>
+                    <p class="agent-description" data-translate="agent_general_desc">General purpose AI assistant</p>
+                </div>
+                
+                <div class="agent-card" data-agent="medicine">
+                    <div class="agent-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_medicine">Medicine</h3>
+                    <p class="agent-description" data-translate="agent_medicine_desc">Medical information and guidance</p>
+                </div>
+                
+                <div class="agent-card" data-agent="technology">
+                    <div class="agent-icon">
+                        <i class="fas fa-microchip"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_technology">Technology</h3>
+                    <p class="agent-description" data-translate="agent_technology_desc">Tech news and troubleshooting</p>
+                </div>
+                
+                <div class="agent-card" data-agent="cuisine">
+                    <div class="agent-icon">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_cuisine">Cuisine</h3>
+                    <p class="agent-description" data-translate="agent_cuisine_desc">Recipes and cooking guidance</p>
+                </div>
+                
+                <div class="agent-card" data-agent="digital-art">
+                    <div class="agent-icon">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_digital_art">Digital Art</h3>
+                    <p class="agent-description" data-translate="agent_digital_art_desc">Creative ideas and design tips</p>
+                </div>
+                
+                <div class="agent-card" data-agent="history">
+                    <div class="agent-icon">
+                        <i class="fas fa-landmark"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_history">History</h3>
+                    <p class="agent-description" data-translate="agent_history_desc">Historical facts and information</p>
+                </div>
+                
+                <div class="agent-card" data-agent="sport">
+                    <div class="agent-icon">
+                        <i class="fas fa-football-ball"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_sport">Sport</h3>
+                    <p class="agent-description" data-translate="agent_sport_desc">Sports analysis and advice</p>
+                </div>
+                
+                <div class="agent-card" data-agent="cinema">
+                    <div class="agent-icon">
+                        <i class="fas fa-film"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_cinema">Cinema</h3>
+                    <p class="agent-description" data-translate="agent_cinema_desc">Movie recommendations and info</p>
+                </div>
+                
+                <div class="agent-card" data-agent="music">
+                    <div class="agent-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_music">Music</h3>
+                    <p class="agent-description" data-translate="agent_music_desc">Music suggestions and tips</p>
+                </div>
+                
+                <div class="agent-card" data-agent="news">
+                    <div class="agent-icon">
+                        <i class="fas fa-newspaper"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_news">News</h3>
+                    <p class="agent-description" data-translate="agent_news_desc">Recent news summaries</p>
+                </div>
+                
+                <div class="agent-card" data-agent="film-creator">
+                    <div class="agent-icon">
+                        <i class="fas fa-video"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_film_creator">Film/Story Creator</h3>
+                    <p class="agent-description" data-translate="agent_film_creator_desc">Story creation assistance</p>
+                </div>
+                
+                <div class="agent-card" data-agent="photo-retouch">
+                    <div class="agent-icon">
+                        <i class="fas fa-image"></i>
+                    </div>
+                    <h3 class="agent-name" data-translate="agent_photo_retouch">Photo Retouch</h3>
+                    <p class="agent-description" data-translate="agent_photo_retouch_desc">Image editing and enhancement</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Chat Interface -->
+        <section id="chat-interface" class="hidden">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div>
+                        <h3 id="chat-agent-name" data-translate="agent_general">General Agent</h3>
+                        <p id="chat-agent-desc" data-translate="agent_general_desc">General purpose AI assistant</p>
+                    </div>
+                    <div>
+                        <button class="icon-btn" id="new-chat-btn">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="icon-btn" id="back-to-agents-btn">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    <div class="message assistant">
+                        <p data-translate="chat_greeting">Hello! I'm your AI assistant. How can I help you today?</p>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chat-input" placeholder="Type your message..." data-translate-placeholder="type_message">
+                    <div class="chat-actions">
+                        <button class="icon-btn" id="attach-file-btn">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="btn" id="send-message-btn">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Image Studio -->
+        <section id="image-studio" class="hidden">
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div>
+                        <h3 data-translate="image_studio">Image Studio</h3>
+                        <p data-translate="image_studio_desc">Generate, edit, and enhance images</p>
+                    </div>
+                    <div>
+                        <button class="icon-btn" id="back-to-agents-from-studio-btn">
+                            <i class="fas fa-arrow-left"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="studio-tabs">
+                    <div class="studio-tab active" data-tab="generate" data-translate="generate">Generate</div>
+                    <div class="studio-tab" data-tab="retouch" data-translate="retouch">Retouch</div>
+                    <div class="studio-tab" data-tab="face-swap" data-translate="face_swap">Face Swap</div>
+                </div>
+                
+                <div class="studio-content">
+                    <!-- Generate Tab -->
+                    <div id="generate-tab" class="tab-content">
+                        <div class="image-generator">
+                            <textarea class="prompt-input" id="image-prompt" placeholder="Describe the image you want to generate..." data-translate-placeholder="image_prompt"></textarea>
+                            <button class="btn" id="generate-image-btn">
+                                <i class="fas fa-magic"></i>
+                                <span data-translate="generate_image">Generate Image</span>
+                            </button>
+                            
+                            <div class="generated-images" id="generated-images">
+                                <!-- Generated images will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Retouch Tab -->
+                    <div id="retouch-tab" class="tab-content hidden">
+                        <div class="file-upload" id="retouch-upload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p class="file-upload-text" data-translate="upload_image">Upload an image to retouch</p>
+                        </div>
+                        
+                        <div class="retouch-options hidden" id="retouch-options">
+                            <h4 data-translate="retouch_options">Retouch Options</h4>
+                            <div class="setting-item">
+                                <span class="setting-label" data-translate="upscale">Upscale</span>
+                                <div class="setting-control">
+                                    <div class="toggle-switch" id="upscale-toggle">
+                                        <div class="toggle-slider"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label" data-translate="enhance">Enhance</span>
+                                <div class="setting-control">
+                                    <div class="toggle-switch" id="enhance-toggle">
+                                        <div class="toggle-slider"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="setting-item">
+                                <span class="setting-label" data-translate="remove_background">Remove Background</span>
+                                <div class="setting-control">
+                                    <div class="toggle-switch" id="bg-remove-toggle">
+                                        <div class="toggle-slider"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn" id="retouch-image-btn">
+                                <i class="fas fa-magic"></i>
+                                <span data-translate="retouch_image">Retouch Image</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Face Swap Tab -->
+                    <div id="face-swap-tab" class="tab-content hidden">
+                        <div class="file-upload" id="face-swap-upload">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p class="file-upload-text" data-translate="upload_images">Upload source and target images</p>
+                        </div>
+                        
+                        <div class="face-swap-options hidden" id="face-swap-options">
+                            <h4 data-translate="face_swap_options">Face Swap Options</h4>
+                            <div class="setting-item">
+                                <span class="setting-label" data-translate="multiple_faces">Multiple Faces</span>
+                                <div class="setting-control">
+                                    <div class="toggle-switch" id="multiple-faces-toggle">
+                                        <div class="toggle-slider"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button class="btn" id="face-swap-btn">
+                                <i class="fas fa-exchange-alt"></i>
+                                <span data-translate="swap_faces">Swap Faces</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Settings Modal -->
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" data-translate="settings">Settings</h3>
+                <button class="modal-close" id="settings-close-btn">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3 data-translate="general_settings">General Settings</h3>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="language">Language</span>
+                        <div class="setting-control">
+                            <select id="settings-language" class="api-key-input">
+                                <option value="en">English</option>
+                                <option value="ar">العربية</option>
+                                <option value="fr">Français</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="theme">Theme</span>
+                        <div class="setting-control">
+                            <select id="settings-theme" class="api-key-input">
+                                <option value="light" data-translate="light">Light</option>
+                                <option value="dark" data-translate="dark">Dark</option>
+                                <option value="auto" data-translate="auto">Auto</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3 data-translate="ai_settings">AI Settings</h3>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="gemini_api_key">Gemini API Key</span>
+                        <div class="setting-control">
+                            <input type="password" id="gemini-api-key" class="api-key-input" placeholder="Enter your API key">
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="use_groq">Use Groq Models</span>
+                        <div class="setting-control">
+                            <div class="toggle-switch" id="use-groq-toggle">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item" id="groq-model-selector" style="display: none;">
+                        <span class="setting-label" data-translate="groq_model">Groq Model</span>
+                        <div class="setting-control">
+                            <select id="groq-model" class="api-key-input">
+                                <option value="llama2-70b-4096">Llama2 70B</option>
+                                <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+                                <option value="gemma-7b-it">Gemma 7B</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3 data-translate="app_settings">App Settings</h3>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="safe_mode">Safe Mode</span>
+                        <div class="setting-control">
+                            <div class="toggle-switch active" id="safe-mode-toggle">
+                                <div class="toggle-slider"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="clear_cache">Clear Cache</span>
+                        <div class="setting-control">
+                            <button class="btn-outline" id="clear-cache-btn" data-translate="clear">Clear</button>
+                        </div>
+                    </div>
+                    
+                    <div class="setting-item">
+                        <span class="setting-label" data-translate="export_data">Export Data</span>
+                        <div class="setting-control">
+                            <button class="btn-outline" id="export-data-btn" data-translate="export">Export</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="btn-outline" id="settings-cancel-btn" data-translate="cancel">Cancel</button>
+                <button class="btn" id="settings-save-btn" data-translate="save">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Translation data
+        const translations = {
+            en: {
+                app_name: "GenkAT",
+                welcome: "Welcome to GenkAT",
+                welcome_desc: "Your all-in-one AI assistant with specialized agents for various tasks",
+                get_started: "Get Started",
+                choose_agent: "Choose an Agent",
+                agent_general: "General Agent",
+                agent_general_desc: "General purpose AI assistant",
+                agent_medicine: "Medicine",
+                agent_medicine_desc: "Medical information and guidance",
+                agent_technology: "Technology",
+                agent_technology_desc: "Tech news and troubleshooting",
+                agent_cuisine: "Cuisine",
+                agent_cuisine_desc: "Recipes and cooking guidance",
+                agent_digital_art: "Digital Art",
+                agent_digital_art_desc: "Creative ideas and design tips",
+                agent_history: "History",
+                agent_history_desc: "Historical facts and information",
+                agent_sport: "Sport",
+                agent_sport_desc: "Sports analysis and advice",
+                agent_cinema: "Cinema",
+                agent_cinema_desc: "Movie recommendations and info",
+                agent_music: "Music",
+                agent_music_desc: "Music suggestions and tips",
+                agent_news: "News",
+                agent_news_desc: "Recent news summaries",
+                agent_film_creator: "Film/Story Creator",
+                agent_film_creator_desc: "Story creation assistance",
+                agent_photo_retouch: "Photo Retouch",
+                agent_photo_retouch_desc: "Image editing and enhancement",
+                chat_greeting: "Hello! I'm your AI assistant. How can I help you today?",
+                type_message: "Type your message...",
+                image_studio: "Image Studio",
+                image_studio_desc: "Generate, edit, and enhance images",
+                generate: "Generate",
+                retouch: "Retouch",
+                face_swap: "Face Swap",
+                image_prompt: "Describe the image you want to generate...",
+                generate_image: "Generate Image",
+                upload_image: "Upload an image to retouch",
+                retouch_options: "Retouch Options",
+                upscale: "Upscale",
+                enhance: "Enhance",
+                remove_background: "Remove Background",
+                retouch_image: "Retouch Image",
+                upload_images: "Upload source and target images",
+                face_swap_options: "Face Swap Options",
+                multiple_faces: "Multiple Faces",
+                swap_faces: "Swap Faces",
+                settings: "Settings",
+                general_settings: "General Settings",
+                language: "Language",
+                theme: "Theme",
+                light: "Light",
+                dark: "Dark",
+                auto: "Auto",
+                ai_settings: "AI Settings",
+                gemini_api_key: "Gemini API Key",
+                use_groq: "Use Groq Models",
+                groq_model: "Groq Model",
+                app_settings: "App Settings",
+                safe_mode: "Safe Mode",
+                clear_cache: "Clear Cache",
+                clear: "Clear",
+                export_data: "Export Data",
+                export: "Export",
+                cancel: "Cancel",
+                save: "Save"
+            },
+            ar: {
+                app_name: "جينكات",
+                welcome: "مرحبًا بك في GenkAT",
+                welcome_desc: "مساعد الذكاء الاصطناعي الشامل الخاص بك مع وكلاء متخصصين لمهام متنوعة",
+                get_started: "ابدأ",
+                choose_agent: "اختر الوكيل",
+                agent_general: "الوكيل العام",
+                agent_general_desc: "مساعد ذكاء اصطناعي للأغراض العامة",
+                agent_medicine: "الطب",
+                agent_medicine_desc: "المعلومات الطبية والإرشاد",
+                agent_technology: "التكنولوجيا",
+                agent_technology_desc: "أخبار التكنولوجيا واستكشاف الأخطاء وإصلاحها",
+                agent_cuisine: "المطبخ",
+                agent_cuisine_desc: "وصفات وإرشادات الطهي",
+                agent_digital_art: "الفن الرقمي",
+                agent_digital_art_desc: "أفكار إبداعية ونصائح التصميم",
+                agent_history: "التاريخ",
+                agent_history_desc: "حقائق تاريخية ومعلومات",
+                agent_sport: "الرياضة",
+                agent_sport_desc: "تحليل الرياضات ونصائح",
+                agent_cinema: "السينما",
+                agent_cinema_desc: "توصيات الأفلام والمعلومات",
+                agent_music: "الموسيقى",
+                agent_music_desc: "اقتراحات الموسيقى والنصائح",
+                agent_news: "الأخبار",
+                agent_news_desc: "ملخصات الأخبار الحديثة",
+                agent_film_creator: "منشئ الأفلام/القصص",
+                agent_film_creator_desc: "مساعدة في إنشاء القصص",
+                agent_photo_retouch: "تعديل الصور",
+                agent_photo_retouch_desc: "تحرير الصور وتحسينها",
+                chat_greeting: "مرحبًا! أنا مساعد الذكاء الاصطناعي الخاص بك. كيف يمكنني مساعدتك اليوم؟",
+                type_message: "اكتب رسالتك...",
+                image_studio: "استوديو الصور",
+                image_studio_desc: "أنشئ وحرر وعزز الصور",
+                generate: "إنشاء",
+                retouch: "تعديل",
+                face_swap: "تبديل الوجوه",
+                image_prompt: "صف الصورة التي تريد إنشاءها...",
+                generate_image: "إنشاء صورة",
+                upload_image: "ارفع صورة لتعديلها",
+                retouch_options: "خيارات التعديل",
+                upscale: "تكبير",
+                enhance: "تحسين",
+                remove_background: "إزالة الخلفية",
+                retouch_image: "تعديل الصورة",
+                upload_images: "ارفع الصور المصدر والهدف",
+                face_swap_options: "خيارات تبديل الوجوه",
+                multiple_faces: "وجوه متعددة",
+                swap_faces: "تبديل الوجوه",
+                settings: "الإعدادات",
+                general_settings: "الإعدادات العامة",
+                language: "اللغة",
+                theme: "المظهر",
+                light: "فاتح",
+                dark: "داكن",
+                auto: "تلقائي",
+                ai_settings: "إعدادات الذكاء الاصطناعي",
+                gemini_api_key: "مفتاح Gemini API",
+                use_groq: "استخدام نماذج Groq",
+                groq_model: "نموذج Groq",
+                app_settings: "إعدادات التطبيق",
+                safe_mode: "الوضع الآمن",
+                clear_cache: "مسح ذاكرة التخزين المؤقت",
+                clear: "مسح",
+                export_data: "تصدير البيانات",
+                export: "تصدير",
+                cancel: "إلغاء",
+                save: "حفظ"
+            },
+            fr: {
+                app_name: "GenkAT",
+                welcome: "Bienvenue sur GenkAT",
+                welcome_desc: "Votre assistant IA tout-en-un avec des agents spécialisés pour diverses tâches",
+                get_started: "Commencer",
+                choose_agent: "Choisir un agent",
+                agent_general: "Agent Général",
+                agent_general_desc: "Assistant IA à usage général",
+                agent_medicine: "Médecine",
+                agent_medicine_desc: "Informations médicales et conseils",
+                agent_technology: "Technologie",
+                agent_technology_desc: "Actualités technologiques et dépannage",
+                agent_cuisine: "Cuisine",
+                agent_cuisine_desc: "Recettes et conseils de cuisine",
+                agent_digital_art: "Art Numérique",
+                agent_digital_art_desc: "Idées créatives et conseils de design",
+                agent_history: "Histoire",
+                agent_history_desc: "Faits historiques et informations",
+                agent_sport: "Sport",
+                agent_sport_desc: "Analyse sportive et conseils",
+                agent_cinema: "Cinéma",
+                agent_cinema_desc: "Recommandations de films et informations",
+                agent_music: "Musique",
+                agent_music_desc: "Suggestions musicales et conseils",
+                agent_news: "Actualités",
+                agent_news_desc: "Résumés des actualités récentes",
+                agent_film_creator: "Créateur de Film/Histoire",
+                agent_film_creator_desc: "Assistance à la création d'histoires",
+                agent_photo_retouch: "Retouche Photo",
+                agent_photo_retouch_desc: "Édition et amélioration d'images",
+                chat_greeting: "Bonjour ! Je suis votre assistant IA. Comment puis-je vous aider aujourd'hui ?",
+                type_message: "Tapez votre message...",
+                image_studio: "Studio d'Images",
+                image_studio_desc: "Générez, modifiez et améliorez des images",
+                generate: "Générer",
+                retouch: "Retoucher",
+                face_swap: "Échange de Visages",
+                image_prompt: "Décrivez l'image que vous souhaitez générer...",
+                generate_image: "Générer une Image",
+                upload_image: "Téléchargez une image à retoucher",
+                retouch_options: "Options de Retouche",
+                upscale: "Agrandir",
+                enhance: "Améliorer",
+                remove_background: "Supprimer l'Arrière-plan",
+                retouch_image: "Retoucher l'Image",
+                upload_images: "Téléchargez les images source et cible",
+                face_swap_options: "Options d'Échange de Visages",
+                multiple_faces: "Visages Multiples",
+                swap_faces: "Échanger les Visages",
+                settings: "Paramètres",
+                general_settings: "Paramètres Généraux",
+                language: "Langue",
+                theme: "Thème",
+                light: "Clair",
+                dark: "Sombre",
+                auto: "Auto",
+                ai_settings: "Paramètres IA",
+                gemini_api_key: "Clé API Gemini",
+                use_groq: "Utiliser les Modèles Groq",
+                groq_model: "Modèle Groq",
+                app_settings: "Paramètres de l'Application",
+                safe_mode: "Mode Sans Échec",
+                clear_cache: "Effacer le Cache",
+                clear: "Effacer",
+                export_data: "Exporter les Données",
+                export: "Exporter",
+                cancel: "Annuler",
+                save: "Enregistrer"
+            }
+        };
+
+        // App state
+        let currentLang = 'en';
+        let currentTheme = 'light';
+        let currentAgent = 'general';
+        let useGroq = false;
+        let safeMode = true;
+
+        // DOM elements
+        const onboardingSection = document.getElementById('onboarding');
+        const agentsHubSection = document.getElementById('agents-hub');
+        const chatInterfaceSection = document.getElementById('chat-interface');
+        const imageStudioSection = document.getElementById('image-studio');
+        const settingsModal = document.getElementById('settings-modal');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const chatAgentName = document.getElementById('chat-agent-name');
+        const chatAgentDesc = document.getElementById('chat-agent-desc');
+        const generatedImages = document.getElementById('generated-images');
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for saved preferences
+            const savedLang = localStorage.getItem('genkat_lang');
+            const savedTheme = localStorage.getItem('genkat_theme');
+            const savedApiKey = localStorage.getItem('genkat_api_key');
+            const savedUseGroq = localStorage.getItem('genkat_use_groq');
+            const savedSafeMode = localStorage.getItem('genkat_safe_mode');
+            
+            if (savedLang) {
+                currentLang = savedLang;
+                updateLanguage();
+            }
+            
+            if (savedTheme) {
+                currentTheme = savedTheme;
+                updateTheme();
+            }
+            
+            if (savedApiKey) {
+                document.getElementById('gemini-api-key').value = savedApiKey;
+            }
+            
+            if (savedUseGroq !== null) {
+                useGroq = savedUseGroq === 'true';
+                document.getElementById('use-groq-toggle').classList.toggle('active', useGroq);
+                document.getElementById('groq-model-selector').style.display = useGroq ? 'flex' : 'none';
+            }
+            
+            if (savedSafeMode !== null) {
+                safeMode = savedSafeMode === 'true';
+                document.getElementById('safe-mode-toggle').classList.toggle('active', safeMode);
+            }
+            
+            // Event listeners
+            document.getElementById('get-started-btn').addEventListener('click', showAgentsHub);
+            document.getElementById('theme-toggle').addEventListener('click', toggleTheme);
+            document.getElementById('language-toggle').addEventListener('click', toggleLanguage);
+            document.getElementById('settings-btn').addEventListener('click', showSettings);
+            document.getElementById('settings-close-btn').addEventListener('click', hideSettings);
+            document.getElementById('settings-cancel-btn').addEventListener('click', hideSettings);
+            document.getElementById('settings-save-btn').addEventListener('click', saveSettings);
+            document.getElementById('clear-cache-btn').addEventListener('click', clearCache);
+            document.getElementById('export-data-btn').addEventListener('click', exportData);
+            document.getElementById('back-to-agents-btn').addEventListener('click', showAgentsHub);
+            document.getElementById('back-to-agents-from-studio-btn').addEventListener('click', showAgentsHub);
+            document.getElementById('new-chat-btn').addEventListener('click', newChat);
+            document.getElementById('send-message-btn').addEventListener('click', sendMessage);
+            document.getElementById('attach-file-btn').addEventListener('click', attachFile);
+            document.getElementById('generate-image-btn').addEventListener('click', generateImage);
+            document.getElementById('retouch-image-btn').addEventListener('click', retouchImage);
+            document.getElementById('face-swap-btn').addEventListener('click', faceSwap);
+            
+            // Language selector
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.language-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentLang = btn.dataset.lang;
+                    updateLanguage();
+                    localStorage.setItem('genkat_lang', currentLang);
+                });
+            });
+            
+            // Agent cards
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.addEventListener('click', () => {
+                    currentAgent = card.dataset.agent;
+                    if (currentAgent === 'photo-retouch') {
+                        showImageStudio();
+                    } else {
+                        showChatInterface();
+                    }
+                });
+            });
+            
+            // Studio tabs
+            document.querySelectorAll('.studio-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    document.querySelectorAll('.studio-tab').forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    document.querySelectorAll('.tab-content').forEach(content => {
+                        content.classList.add('hidden');
+                    });
+                    
+                    document.getElementById(`${tab.dataset.tab}-tab`).classList.remove('hidden');
+                });
+            });
+            
+            // Toggle switches
+            document.querySelectorAll('.toggle-switch').forEach(toggle => {
+                toggle.addEventListener('click', () => {
+                    toggle.classList.toggle('active');
+                    
+                    if (toggle.id === 'use-groq-toggle') {
+                        useGroq = toggle.classList.contains('active');
+                        document.getElementById('groq-model-selector').style.display = useGroq ? 'flex' : 'none';
+                    } else if (toggle.id === 'safe-mode-toggle') {
+                        safeMode = toggle.classList.contains('active');
+                    }
+                });
+            });
+            
+            // Chat input enter key
+            chatInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // File uploads
+            document.getElementById('retouch-upload').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.onchange = (e) => {
+                    if (e.target.files.length > 0) {
+                        document.getElementById('retouch-options').classList.remove('hidden');
+                    }
+                };
+                input.click();
+            });
+            
+            document.getElementById('face-swap-upload').addEventListener('click', () => {
+                const input = document.createElement('input');
+                input.type = 'file';
+                input.accept = 'image/*';
+                input.multiple = true;
+                input.onchange = (e) => {
+                    if (e.target.files.length >= 2) {
+                        document.getElementById('face-swap-options').classList.remove('hidden');
+                    }
+                };
+                input.click();
+            });
+            
+            // Settings language and theme
+            document.getElementById('settings-language').addEventListener('change', (e) => {
+                currentLang = e.target.value;
+                updateLanguage();
+            });
+            
+            document.getElementById('settings-theme').addEventListener('change', (e) => {
+                currentTheme = e.target.value;
+                updateTheme();
+            });
+        });
+
+        // Show/hide functions
+        function showOnboarding() {
+            onboardingSection.classList.remove('hidden');
+            agentsHubSection.classList.add('hidden');
+            chatInterfaceSection.classList.add('hidden');
+            imageStudioSection.classList.add('hidden');
+        }
+
+        function showAgentsHub() {
+            onboardingSection.classList.add('hidden');
+            agentsHubSection.classList.remove('hidden');
+            chatInterfaceSection.classList.add('hidden');
+            imageStudioSection.classList.add('hidden');
+        }
+
+        function showChatInterface() {
+            onboardingSection.classList.add('hidden');
+            agentsHubSection.classList.add('hidden');
+            chatInterfaceSection.classList.remove('hidden');
+            imageStudioSection.classList.add('hidden');
+            
+            // Update chat header with agent info
+            const agentNameKey = `agent_${currentAgent.replace('-', '_')}`;
+            const agentDescKey = `agent_${currentAgent.replace('-', '_')}_desc`;
+            
+            chatAgentName.textContent = translations[currentLang][agentNameKey] || currentAgent;
+            chatAgentDesc.textContent = translations[currentLang][agentDescKey] || '';
+            
+            // Clear previous messages and add greeting
+            chatMessages.innerHTML = `
+                <div class="message assistant">
+                    <p>${translations[currentLang].chat_greeting}</p>
+                </div>
+            `;
+        }
+
+        function showImageStudio() {
+            onboardingSection.classList.add('hidden');
+            agentsHubSection.classList.add('hidden');
+            chatInterfaceSection.classList.add('hidden');
+            imageStudioSection.classList.remove('hidden');
+        }
+
+        function showSettings() {
+            settingsModal.classList.add('active');
+            
+            // Update settings values
+            document.getElementById('settings-language').value = currentLang;
+            document.getElementById('settings-theme').value = currentTheme;
+            document.getElementById('use-groq-toggle').classList.toggle('active', useGroq);
+            document.getElementById('groq-model-selector').style.display = useGroq ? 'flex' : 'none';
+            document.getElementById('safe-mode-toggle').classList.toggle('active', safeMode);
+        }
+
+        function hideSettings() {
+            settingsModal.classList.remove('active');
+        }
+
+        function newChat() {
+            chatMessages.innerHTML = `
+                <div class="message assistant">
+                    <p>${translations[currentLang].chat_greeting}</p>
+                </div>
+            `;
+        }
+
+        // Theme functions
+        function toggleTheme() {
+            if (currentTheme === 'light') {
+                currentTheme = 'dark';
+            } else if (currentTheme === 'dark') {
+                currentTheme = 'auto';
+            } else {
+                currentTheme = 'light';
+            }
+            updateTheme();
+            localStorage.setItem('genkat_theme', currentTheme);
+        }
+
+        function updateTheme() {
+            if (currentTheme === 'auto') {
+                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+                document.getElementById('theme-toggle').innerHTML = '<i class="fas fa-adjust"></i>';
+            } else {
+                document.documentElement.setAttribute('data-theme', currentTheme);
+                document.getElementById('theme-toggle').innerHTML = currentTheme === 'light' ? '<i class="fas fa-moon"></i>' : '<i class="fas fa-sun"></i>';
+            }
+        }
+
+        // Language functions
+        function toggleLanguage() {
+            if (currentLang === 'en') {
+                currentLang = 'ar';
+            } else if (currentLang === 'ar') {
+                currentLang = 'fr';
+            } else {
+                currentLang = 'en';
+            }
+            updateLanguage();
+            localStorage.setItem('genkat_lang', currentLang);
+        }
+
+        function updateLanguage() {
+            // Update all elements with data-translate attribute
+            document.querySelectorAll('[data-translate]').forEach(element => {
+                const key = element.getAttribute('data-translate');
+                if (translations[currentLang][key]) {
+                    element.textContent = translations[currentLang][key];
+                }
+            });
+            
+            // Update placeholders
+            document.querySelectorAll('[data-translate-placeholder]').forEach(element => {
+                const key = element.getAttribute('data-translate-placeholder');
+                if (translations[currentLang][key]) {
+                    element.placeholder = translations[currentLang][key];
+                }
+            });
+            
+            // Update HTML lang attribute
+            document.documentElement.lang = currentLang;
+            
+            // Update language buttons
+            document.querySelectorAll('.language-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.lang === currentLang);
+            });
+            
+            // Update settings language selector
+            document.getElementById('settings-language').value = currentLang;
+        }
+
+        // Chat functions
+        function sendMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            userMessage.innerHTML = `<p>${message}</p>`;
+            chatMessages.appendChild(userMessage);
+            
+            // Clear input
+            chatInput.value = '';
+            
+            // Add loading indicator
+            const loadingMessage = document.createElement('div');
+            loadingMessage.className = 'message assistant';
+            loadingMessage.innerHTML = '<div class="loading"></div>';
+            chatMessages.appendChild(loadingMessage);
+            
+            // Scroll to bottom
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Simulate AI response (replace with actual API call)
+            setTimeout(() => {
+                chatMessages.removeChild(loadingMessage);
+                
+                const aiMessage = document.createElement('div');
+                aiMessage.className = 'message assistant';
+                aiMessage.innerHTML = `<p>This is a simulated response from the ${currentAgent} agent. In a real implementation, this would connect to the Gemini or Groq API.</p>`;
+                chatMessages.appendChild(aiMessage);
+                
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 1500);
+        }
+
+        function attachFile() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.pdf,.docx,.txt,image/*';
+            input.onchange = (e) => {
+                if (e.target.files.length > 0) {
+                    const file = e.target.files[0];
+                    const fileName = file.name;
+                    
+                    // Add file message
+                    const fileMessage = document.createElement('div');
+                    fileMessage.className = 'message user';
+                    fileMessage.innerHTML = `<p><i class="fas fa-paperclip"></i> ${fileName}</p>`;
+                    chatMessages.appendChild(fileMessage);
+                    
+                    // Add loading indicator
+                    const loadingMessage = document.createElement('div');
+                    loadingMessage.className = 'message assistant';
+                    loadingMessage.innerHTML = '<div class="loading"></div>';
+                    chatMessages.appendChild(loadingMessage);
+                    
+                    // Scroll to bottom
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // Simulate file analysis (replace with actual implementation)
+                    setTimeout(() => {
+                        chatMessages.removeChild(loadingMessage);
+                        
+                        const aiMessage = document.createElement('div');
+                        aiMessage.className = 'message assistant';
+                        aiMessage.innerHTML = `<p>I've analyzed the file "${fileName}". In a real implementation, this would extract and summarize the content.</p>`;
+                        chatMessages.appendChild(aiMessage);
+                        
+                        // Scroll to bottom
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }, 2000);
+                }
+            };
+            input.click();
+        }
+
+        // Image studio functions
+        function generateImage() {
+            const prompt = document.getElementById('image-prompt').value.trim();
+            if (!prompt) return;
+            
+            // Add loading indicator
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'generated-image';
+            loadingDiv.innerHTML = '<div class="loading"></div>';
+            generatedImages.appendChild(loadingDiv);
+            
+            // Simulate image generation (replace with actual API call)
+            setTimeout(() => {
+                generatedImages.removeChild(loadingDiv);
+                
+                // Add generated image
+                const imageDiv = document.createElement('div');
+                imageDiv.className = 'generated-image';
+                imageDiv.innerHTML = `
+                    <img src="https://picsum.photos/seed/${Math.random().toString(36).substring(7)}/400/300.jpg" alt="Generated image">
+                    <div class="image-actions">
+                        <button class="image-action-btn"><i class="fas fa-download"></i></button>
+                        <button class="image-action-btn"><i class="fas fa-share"></i></button>
+                    </div>
+                `;
+                generatedImages.appendChild(imageDiv);
+            }, 2000);
+        }
+
+        function retouchImage() {
+            // Simulate image retouching (replace with actual implementation)
+            alert('Image retouching would be implemented here. This is a placeholder.');
+        }
+
+        function faceSwap() {
+            // Simulate face swapping (replace with actual implementation)
+            alert('Face swapping would be implemented here. This is a placeholder.');
+        }
+
+        // Settings functions
+        function saveSettings() {
+            const apiKey = document.getElementById('gemini-api-key').value;
+            
+            // Save settings
+            localStorage.setItem('genkat_lang', currentLang);
+            localStorage.setItem('genkat_theme', currentTheme);
+            localStorage.setItem('genkat_api_key', apiKey);
+            localStorage.setItem('genkat_use_groq', useGroq);
+            localStorage.setItem('genkat_safe_mode', safeMode);
+            
+            // Update UI
+            updateLanguage();
+            updateTheme();
+            
+            // Close modal
+            hideSettings();
+            
+            // Show confirmation
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = 'var(--primary-color)';
+            notification.style.color = 'white';
+            notification.style.padding = '1rem';
+            notification.style.borderRadius = 'var(--radius)';
+            notification.style.boxShadow = 'var(--shadow-lg)';
+            notification.style.zIndex = '1000';
+            notification.textContent = translations[currentLang].save;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 2000);
+        }
+
+        function clearCache() {
+            if (confirm(translations[currentLang].clear_cache + '?')) {
+                // Clear localStorage except for settings
+                const lang = localStorage.getItem('genkat_lang');
+                const theme = localStorage.getItem('genkat_theme');
+                const apiKey = localStorage.getItem('genkat_api_key');
+                const useGroq = localStorage.getItem('genkat_use_groq');
+                const safeMode = localStorage.getItem('genkat_safe_mode');
+                
+                localStorage.clear();
+                
+                localStorage.setItem('genkat_lang', lang);
+                localStorage.setItem('genkat_theme', theme);
+                localStorage.setItem('genkat_api_key', apiKey);
+                localStorage.setItem('genkat_use_groq', useGroq);
+                localStorage.setItem('genkat_safe_mode', safeMode);
+                
+                // Show confirmation
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.style.position = 'fixed';
+                notification.style.bottom = '20px';
+                notification.style.right = '20px';
+                notification.style.backgroundColor = 'var(--primary-color)';
+                notification.style.color = 'white';
+                notification.style.padding = '1rem';
+                notification.style.borderRadius = 'var(--radius)';
+                notification.style.boxShadow = 'var(--shadow-lg)';
+                notification.style.zIndex = '1000';
+                notification.textContent = translations[currentLang].clear;
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transition = 'opacity 0.5s';
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 500);
+                }, 2000);
+            }
+        }
+
+        function exportData() {
+            // Create a data object with app data
+            const data = {
+                settings: {
+                    language: currentLang,
+                    theme: currentTheme,
+                    apiKey: localStorage.getItem('genkat_api_key'),
+                    useGroq: useGroq,
+                    safeMode: safeMode
+                },
+                exportDate: new Date().toISOString()
+            };
+            
+            // Convert to JSON
+            const dataStr = JSON.stringify(data, null, 2);
+            
+            // Create download link
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = 'genkat_data_export.json';
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            // Show confirmation
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.position = 'fixed';
+            notification.style.bottom = '20px';
+            notification.style.right = '20px';
+            notification.style.backgroundColor = 'var(--primary-color)';
+            notification.style.color = 'white';
+            notification.style.padding = '1rem';
+            notification.style.borderRadius = 'var(--radius)';
+            notification.style.boxShadow = 'var(--shadow-lg)';
+            notification.style.zIndex = '1000';
+            notification.textContent = translations[currentLang].export;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => {
+                    document.body.removeChild(notification);
+                }, 500);
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
